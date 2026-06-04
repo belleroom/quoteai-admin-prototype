@@ -1,0 +1,368 @@
+---
+import { appProjects, estimateItems, proposalBlocks } from "../appData";
+---
+
+<div class="qa-app">
+  <aside class="qa-sidebar">
+    <div class="qa-brand">
+      <span>Q</span>
+      <strong>QuoteAI</strong>
+    </div>
+    <nav class="qa-nav" aria-label="QuoteAI screens">
+      <button class="active" data-screen="dashboard">ダッシュボード</button>
+      <button data-screen="projects">案件一覧</button>
+      <button data-screen="project">案件詳細</button>
+      <button data-screen="estimate">見積作成</button>
+      <button data-screen="proposal">提案書エディタ</button>
+      <button data-screen="preview">書類プレビュー</button>
+    </nav>
+    <div class="qa-sidebar-card">
+      <span>AI Draft</span>
+      <strong>12</strong>
+      <p>下書き候補が作成済みです</p>
+    </div>
+  </aside>
+
+  <div class="qa-workspace">
+    <header class="qa-topbar">
+      <div class="qa-search">案件名、顧客名、書類番号で検索</div>
+      <div class="qa-top-actions">
+        <button>テンプレート</button>
+        <button class="primary" data-modal-open>新規案件</button>
+        <div class="qa-avatar">AN</div>
+      </div>
+    </header>
+
+    <main class="qa-stage">
+      <section class="qa-screen active" data-panel="dashboard">
+        <div class="qa-page-head">
+          <div>
+            <span class="qa-kicker">Dashboard</span>
+            <h1>今日進めるべき案件が、ひと目で分かる。</h1>
+          </div>
+          <button class="qa-ghost">レポートを書き出す</button>
+        </div>
+
+        <div class="qa-metrics">
+          <article><span>今月請求予定</span><strong>¥4,260,000</strong><small>前月比 +18%</small></article>
+          <article><span>提案中</span><strong>18件</strong><small>7件が今週期限</small></article>
+          <article><span>承認待ち</span><strong>7件</strong><small>平均 1.8日</small></article>
+          <article><span>入金待ち</span><strong>¥860,000</strong><small>2件が期限超過</small></article>
+        </div>
+
+        <div class="qa-dashboard-grid">
+          <section class="qa-panel qa-focus-panel">
+            <div class="qa-panel-head">
+              <h2>次にやること</h2>
+              <span>Priority queue</span>
+            </div>
+            <div class="qa-task-list">
+              <div><i class="qa-priority high">高</i><b>採用LPデザイン</b><span>見積承認待ち。共有URLを再送し、先方コメントを確認。</span><strong>次: 共有URLを再送</strong><em>今日 15:00</em></div>
+              <div><i class="qa-priority medium">中</i><b>ECサイト改善提案</b><span>AIが見積項目を4件提案。単価と作業範囲を確認。</span><strong>次: 項目候補を確認</strong><em>明日</em></div>
+              <div><i class="qa-priority low">低</i><b>月額保守サポート</b><span>請求書の入金確認。期限超過前に経理へ通知。</span><strong>次: 入金ステータス更新</strong><em>6/30</em></div>
+            </div>
+          </section>
+          <section class="qa-panel">
+            <div class="qa-panel-head">
+              <h2>書類ステータス</h2>
+              <span>Documents</span>
+            </div>
+            <div class="qa-doc-bars">
+              <div><span>見積書</span><b style="width: 72%"></b><em>24</em></div>
+              <div><span>提案書</span><b style="width: 54%"></b><em>18</em></div>
+              <div><span>請求書</span><b style="width: 38%"></b><em>9</em></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="qa-screen" data-panel="projects">
+        <div class="qa-page-head">
+          <div>
+            <span class="qa-kicker">Projects</span>
+            <h1>案件の状態と次の操作をまとめて管理。</h1>
+          </div>
+          <button class="qa-ghost">フィルター</button>
+        </div>
+        <div class="qa-project-board">
+          <div class="qa-project-header">
+            <span>案件</span><span>担当</span><span>金額</span><span>期限</span><span>状態</span><span>次アクション</span>
+          </div>
+          {appProjects.map((project) => (
+            <article class="qa-project-row">
+              <div>
+                <span>{project.id}</span>
+                <h2>{project.title}</h2>
+                <p>{project.client} / {project.type}</p>
+              </div>
+              <div><span>担当</span><strong>{project.owner}</strong></div>
+              <div><span>金額</span><strong>{project.amount}</strong></div>
+              <div><span>期限</span><strong>{project.due}</strong></div>
+              <div><span class:list={["qa-status", project.status === "請求済み" ? "done" : project.status === "承認待ち" ? "wait" : "live"]}>{project.status}</span></div>
+              <div><span>Next</span><strong>{project.status === "請求済み" ? "入金確認" : project.status === "承認待ち" ? "共有URL再送" : project.status === "見積作成" ? "AI候補確認" : "提案書確認"}</strong></div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="qa-screen" data-panel="project">
+        <div class="qa-page-head qa-project-head">
+          <div>
+            <span class="qa-kicker">Project detail</span>
+            <h1>コーポレートサイト制作</h1>
+            <p>NORTHBASE Design / Web制作 / 2026年6月公開予定</p>
+          </div>
+          <div class="qa-head-actions">
+            <span class="qa-status live">提案中</span>
+            <button class="primary" data-modal-open>AIで書類を作成</button>
+          </div>
+        </div>
+        <div class="qa-detail-shell">
+          <section class="qa-panel qa-project-summary">
+            <div class="qa-section-title">
+              <h2>案件情報</h2>
+              <span>Project brief</span>
+            </div>
+            <p>既存サイトの刷新。ブランド刷新に合わせて、会社概要、採用、問い合わせ導線を再設計する。初回提案では公開後の運用体制まで含めて提示する。</p>
+            <div class="qa-fields qa-fields-compact">
+              <div><span>予算</span><strong>¥1,200,000</strong></div>
+              <div><span>納期</span><strong>2026/06/18</strong></div>
+              <div><span>担当</span><strong>佐藤</strong></div>
+              <div><span>確度</span><strong>High</strong></div>
+            </div>
+          </section>
+
+          <section class="qa-panel qa-customer-card">
+            <div class="qa-section-title">
+              <h2>顧客情報</h2>
+              <span>Client</span>
+            </div>
+            <div class="qa-client-main">
+              <div class="qa-client-logo">NB</div>
+              <div>
+                <strong>NORTHBASE Design</strong>
+                <span>制作部 / 担当: 高橋 遥</span>
+              </div>
+            </div>
+            <dl class="qa-client-meta">
+              <div><dt>Email</dt><dd>haruka@northbase.example</dd></div>
+              <div><dt>Phone</dt><dd>03-0000-2041</dd></div>
+              <div><dt>Last contact</dt><dd>2026/06/03 商談メモ追加</dd></div>
+            </dl>
+          </section>
+
+          <section class="qa-panel qa-doc-stack">
+            <div class="qa-section-title">
+              <h2>書類ステータス</h2>
+              <span>Documents</span>
+            </div>
+            <div><span>見積書</span><strong>下書き完了 / ¥1,080,000</strong><em class="qa-doc-state done">Ready</em><button data-jump="estimate">編集</button></div>
+            <div><span>提案書</span><strong>AI下書き済み / 6セクション</strong><em class="qa-doc-state live">Review</em><button data-jump="proposal">確認</button></div>
+            <div><span>請求書</span><strong>受注後に見積から変換</strong><em class="qa-doc-state wait">Pending</em><button data-jump="preview">作成</button></div>
+            <div><span>プレビュー</span><strong>PDF出力前の最終確認</strong><em class="qa-doc-state live">Preview</em><button data-jump="preview">確認</button></div>
+          </section>
+
+          <section class="qa-panel qa-next-actions">
+            <div class="qa-section-title">
+              <h2>次アクション</h2>
+              <span>Next steps</span>
+            </div>
+            <ol>
+              <li><strong>見積の保守項目を確認</strong><span>AI候補を採用するか判断</span></li>
+              <li><strong>提案書の制作範囲を調整</strong><span>CMS初期設定の説明を追加</span></li>
+              <li><strong>共有URLを送付</strong><span>6/06 午前までに先方へ送信</span></li>
+            </ol>
+          </section>
+
+          <aside class="qa-panel qa-ai-note">
+            <span>AI Suggestion</span>
+            <h2>提案精度を上げる候補</h2>
+            <p>保守運用、CMS操作説明、公開後1か月サポートを見積項目に追加できます。提案書には「公開後の運用不安を減らす」訴求として反映できます。</p>
+            <div class="qa-ai-actions">
+              <button data-jump="estimate">見積に追加</button>
+              <button data-jump="proposal">提案文へ反映</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="qa-screen" data-panel="estimate">
+        <div class="qa-page-head">
+          <div>
+            <span class="qa-kicker">Estimate builder</span>
+            <h1>見積項目を編集しながら、金額根拠まで整える。</h1>
+          </div>
+          <button class="primary">PDFプレビュー</button>
+        </div>
+        <div class="qa-editor-layout">
+          <section class="qa-panel qa-estimate-table">
+            <div class="qa-editor-meta">
+              <div><span>顧客</span><strong>NORTHBASE Design</strong></div>
+              <div><span>案件</span><strong>コーポレートサイト制作</strong></div>
+              <div><span>有効期限</span><strong>2026/06/18</strong></div>
+              <div><span>税区分</span><strong>税込</strong></div>
+            </div>
+            <div class="qa-table-head"><span>項目</span><span>説明</span><span>数量</span><span>単価</span><span>金額</span></div>
+            {estimateItems.map((item) => (
+              <div class="qa-table-row">
+                <label><input value={item[0]} /></label>
+                <label><input value={item[1]} /></label>
+                <label><input value={`${item[2]}${item[3]}`} /></label>
+                <label><input value={item[4]} /></label>
+                <b>{item[4]}</b>
+              </div>
+            ))}
+            <div class="qa-total"><span>合計</span><strong>¥1,080,000</strong></div>
+          </section>
+          <aside class="qa-panel qa-assistant">
+            <span>AI Estimate</span>
+            <h2>抜け漏れ候補</h2>
+            <p>案件概要と過去のWeb制作見積から、追加候補を検出しました。</p>
+            <button><strong>+ ¥80,000</strong> 運用マニュアル作成を追加</button>
+            <button><strong>+ ¥60,000</strong> 公開後30日サポートを追加</button>
+            <button><strong>文章</strong> 金額説明文を生成</button>
+            <div class="qa-ai-reason">CMS初期設定が含まれているため、操作説明の項目追加を推奨しています。</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="qa-screen" data-panel="proposal">
+        <div class="qa-page-head">
+          <div>
+            <span class="qa-kicker">Proposal editor</span>
+            <h1>提案書をブロック単位で編集する。</h1>
+          </div>
+          <button class="primary">共有URLを発行</button>
+        </div>
+        <div class="qa-proposal-layout">
+          <aside class="qa-panel qa-outline">
+            {proposalBlocks.map((block, index) => <button class={index === 1 ? "active" : ""}>{block}</button>)}
+          </aside>
+          <section class="qa-panel qa-document">
+            <div class="qa-block-toolbar">
+              <button>見出し</button><button>本文</button><button>見積を挿入</button><button>AI整形</button>
+            </div>
+            <span>02 / 提案方針</span>
+            <h2>ブランド刷新に合わせて、情報設計と問い合わせ導線を再構築します。</h2>
+            <p>現在のサイトはサービス内容と採用情報が分散しており、訪問者が次に取るべき行動を判断しにくい状態です。本提案では、事業理解、採用応募、問い合わせの3つの導線を再設計します。</p>
+            <div class="qa-edit-block"><span>制作範囲</span><p>トップページ、下層テンプレート、問い合わせフォーム、CMS初期設定を対象範囲とします。</p></div>
+            <div class="qa-edit-block"><span>スケジュール</span><p>要件整理 1週、設計・デザイン 2週、実装・検証 3週を想定しています。</p></div>
+            <div class="qa-doc-note">見積書の「UIデザイン」「CMS初期設定」と連動しています。</div>
+          </section>
+          <aside class="qa-panel qa-assistant">
+            <span>AI Writing</span>
+            <h2>文章調整</h2>
+            <button>より端的にする</button>
+            <button>役員向けに整える</button>
+            <button>見積内容を反映</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="qa-screen" data-panel="preview">
+        <div class="qa-page-head">
+          <div>
+            <span class="qa-kicker">Document preview</span>
+            <h1>送付前に、見積書・提案書・請求書を確認する。</h1>
+          </div>
+          <div class="qa-head-actions">
+            <button class="qa-ghost">共有URL</button>
+            <button class="primary">PDFを書き出す</button>
+          </div>
+        </div>
+        <div class="qa-preview-layout">
+          <aside class="qa-panel qa-preview-nav">
+            <button class="active">見積書</button>
+            <button>提案書</button>
+            <button>請求書</button>
+          </aside>
+          <section class="qa-paper">
+            <div class="qa-preview-status">
+              <span class="qa-doc-state done">Ready</span>
+              <b>送付前チェック 2/3 完了</b>
+            </div>
+            <div class="qa-paper-head">
+              <div>
+                <span>Estimate QA-2041</span>
+                <h2>御見積書</h2>
+              </div>
+              <strong>¥1,080,000</strong>
+            </div>
+            <div class="qa-paper-meta">
+              <div><span>宛先</span><strong>NORTHBASE Design 御中</strong></div>
+              <div><span>発行日</span><strong>2026/06/04</strong></div>
+              <div><span>有効期限</span><strong>2026/06/18</strong></div>
+            </div>
+            <div class="qa-paper-lines">
+              {estimateItems.map((item) => (
+                <div><span>{item[0]}</span><em>{item[4]}</em></div>
+              ))}
+            </div>
+            <p>上記の通りお見積もりいたします。制作範囲、納期、確認回数については提案書をご確認ください。</p>
+          </section>
+          <aside class="qa-panel qa-preview-side">
+            <span>送付チェック</span>
+            <label><input type="checkbox" checked /> 宛先情報を確認済み</label>
+            <label><input type="checkbox" checked /> 税込金額を確認済み</label>
+            <label><input type="checkbox" /> 備考欄を確認する</label>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="qa-modal-backdrop" data-modal>
+  <section class="qa-modal" role="dialog" aria-modal="true" aria-label="新規案件作成">
+    <header>
+      <div>
+        <span class="qa-kicker">New project</span>
+        <h2>案件情報を入力</h2>
+      </div>
+      <button data-modal-close>閉じる</button>
+    </header>
+    <div class="qa-modal-grid">
+      <label><span>案件名</span><input value="コーポレートサイト制作" /></label>
+      <label><span>顧客名</span><input value="NORTHBASE Design" /></label>
+      <label><span>案件種別</span><select><option>Web制作</option><option>LP制作</option><option>保守運用</option></select></label>
+      <label><span>予算感</span><input value="¥1,000,000 - ¥1,300,000" /></label>
+      <label class="wide"><span>案件概要</span><textarea>ブランド刷新に合わせて、会社概要・採用・問い合わせ導線を再設計する。</textarea></label>
+    </div>
+    <footer>
+      <button class="qa-ghost" data-modal-close>キャンセル</button>
+      <button class="primary" data-modal-close>案件を作成してAI下書きへ</button>
+    </footer>
+  </section>
+</div>
+
+<script>
+  const navButtons = document.querySelectorAll("[data-screen]");
+  const panels = document.querySelectorAll("[data-panel]");
+
+  navButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const screen = button.getAttribute("data-screen");
+      navButtons.forEach((item) => item.classList.toggle("active", item === button));
+      panels.forEach((panel) => panel.classList.toggle("active", panel.getAttribute("data-panel") === screen));
+    });
+  });
+
+  const modal = document.querySelector("[data-modal]");
+  document.querySelectorAll("[data-modal-open]").forEach((button) => {
+    button.addEventListener("click", () => modal?.classList.add("active"));
+  });
+  document.querySelectorAll("[data-modal-close]").forEach((button) => {
+    button.addEventListener("click", () => modal?.classList.remove("active"));
+  });
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) modal.classList.remove("active");
+  });
+
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const screen = button.getAttribute("data-jump");
+      navButtons.forEach((item) => item.classList.toggle("active", item.getAttribute("data-screen") === screen));
+      panels.forEach((panel) => panel.classList.toggle("active", panel.getAttribute("data-panel") === screen));
+    });
+  });
+</script>
